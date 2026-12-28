@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import connectDb from "./config/db.js";
+import router from './routes/auth.route.js';
 dotenv.config();
 
 
@@ -8,7 +9,7 @@ const port = process.env.PORT || 8001;
 const app = express();
 
 
-
+app.use("/",router);
 
 
 app.get("/", (req, res) => {
