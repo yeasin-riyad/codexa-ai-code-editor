@@ -22,8 +22,15 @@ app.use(morgan("dev"));
 
 app.use(cookieParser());
 
-app.use("/api/auth",proxyWithHeader(process.env.AUTH_SERVICE));
-app.use("/api/project",protect,proxyWithHeader(process.env.PROJECT_SERVICE));
+app.use("/api/auth",proxy(process.env.AUTH_SERVICE));
+app.use("/api/project",protect,proxyWithHeader(process.env.PROJECT_SERVICE,{
+  proxyReqOptDecorator:(proxyReqOpts,req)=>{
+    if(req.user){
+      proxyReqOpts.headers[""]
+
+    }
+  }
+}));
 app.use("/api/me",protect,getCurrentUser);
 
 
