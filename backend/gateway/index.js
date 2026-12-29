@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import protect from "./middleware/auth.middleware.js";
 import { getCurrentUser } from "./controllers/user.controller.js";
+import proxyWithHeader from "./utils/proxyWithHeader.js";
 
 const port = process.env.PORT || 8000;
 const app = express();
@@ -21,7 +22,8 @@ app.use(morgan("dev"));
 
 app.use(cookieParser());
 
-app.use("/api/auth",proxy(process.env.AUTH_SERVICE));
+app.use("/api/auth",proxyWithHeader(process.env.AUTH_SERVICE));
+app.use("/api/project",protect,proxyWithHeader(process.env.PROJECT_SERVICE));
 app.use("/api/me",protect,getCurrentUser);
 
 

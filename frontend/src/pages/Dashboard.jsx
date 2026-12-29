@@ -14,7 +14,7 @@ import {
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../../utils/firebase.js";
 import { login } from "../features/Login";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice.js";
 
 const Dashboard = () => {
@@ -22,6 +22,8 @@ const Dashboard = () => {
   const [error, setError] = useState("");
 
   const dispatch = useDispatch();
+  const {userData}=useSelector((state)=>state.user);
+  console.log(userData,"Hello user")
 
   const googleLogin = async () => {
     if (isLoading) return;
@@ -48,7 +50,8 @@ const Dashboard = () => {
     }
   };
 
-  return (
+  if(!userData){
+    return (
     <main className="min-h-screen bg-[#F4F1E8] text-[#183D32]">
       {/* Navbar */}
       <nav className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-6 md:px-12">
@@ -261,6 +264,13 @@ const Dashboard = () => {
       </section>
     </main>
   );
+  }else{
+    return <>
+    <div>Hello</div>
+    </>
+  }
+
+  
 };
 
 export default Dashboard;
