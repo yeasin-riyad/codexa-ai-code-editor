@@ -1,4 +1,4 @@
-export const getCurrentUser= async()=>{
+export const getCurrentUser= async(req,res)=>{
     try {
         return res.status(200).json(req.user);
         
