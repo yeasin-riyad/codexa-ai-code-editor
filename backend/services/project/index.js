@@ -8,6 +8,10 @@ dotenv.config();
 const port = process.env.PORT || 8002;
 const app = express();
 
+// 1. Parse JSON and URL-encoded bodies BEFORE defining routes
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 
 
 app.use("/",router);

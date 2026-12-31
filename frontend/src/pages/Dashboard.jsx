@@ -13,22 +13,27 @@ import {
   FiX,
 } from "react-icons/fi";
 import { FaFolder, FaPlus } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { toggleStar, deleteProject } from "../features/Project.js";
+import {
+  updateProject,
+  removeProject,
+} from "../redux/projectSlice.js";
 
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../../utils/firebase.js";
 
 import { login } from "../features/Login";
+
 import {
   createProject,
   getProjects,
-  getStarredProjects,
 } from "../features/Project.js";
 
 import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice.js";
 import {
   setProjects,
-  setStarredProjects,
   addProject,
 } from "../redux/projectSlice.js";
 
@@ -38,9 +43,10 @@ import ProjectCard from "../components/ProjectCard.jsx";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const { userData } = useSelector((state) => state.user);
-  const { projects, starredProjects } = useSelector(
+  const { projects } = useSelector(
     (state) => state.project
   );
 
@@ -90,70 +96,39 @@ const Dashboard = () => {
   };
 
   // Fetch all projects
-  const fetchAllProjects = useCallback(async () => {
-    try {
-      setLoadingProjects(true);
-      setProjectError("");
+const fetchAllProjects = useCallback(async () => {
+  try {
+    setLoadingProjects(true);
+    setProjectError("");
 
-      const response = await getProjects();
+    const response = await getProjects();
 
-      if (!response?.success) {
-        throw new Error(
-          response?.message || "Failed to fetch projects."
-        );
-      }
-
-      dispatch(setProjects(response.projects || []));
-    } catch (error) {
-      console.error("Fetch Projects Error:", error);
-      setProjectError(
-        error?.message || "Unable to load projects."
+    if (!response?.success) {
+      throw new Error(
+        response?.message || "Failed to fetch projects."
       );
-    } finally {
-      setLoadingProjects(false);
     }
-  }, [dispatch]);
 
-  // Fetch starred projects
-  const fetchStarredProjects = useCallback(async () => {
-    try {
-      setLoadingProjects(true);
-      setProjectError("");
+    dispatch(setProjects(response.projects || []));
+  } catch (error) {
+    console.error("Fetch Projects Error:", error);
 
-      const response = await getStarredProjects();
+    setProjectError(
+      error?.message || "Unable to load projects."
+    );
+  } finally {
+    setLoadingProjects(false);
+  }
+}, [dispatch]);
 
-      if (!response?.success) {
-        throw new Error(
-          response?.message || "Failed to fetch starred projects."
-        );
-      }
 
-      dispatch(setStarredProjects(response.projects || []));
-    } catch (error) {
-      console.error("Fetch Starred Projects Error:", error);
-      setProjectError(
-        error?.message || "Unable to load starred projects."
-      );
-    } finally {
-      setLoadingProjects(false);
-    }
-  }, [dispatch]);
 
   // Fetch projects when active session changes
-  useEffect(() => {
-    if (!userData) return;
-
-    if (activeSession === "projects") {
-      fetchAllProjects();
-    } else if (activeSession === "starred") {
-      fetchStarredProjects();
-    }
-  }, [
-    activeSession,
-    userData,
-    fetchAllProjects,
-    fetchStarredProjects,
-  ]);
+useEffect(() => {
+  if (userData) {
+    fetchAllProjects();
+  }
+}, [userData, fetchAllProjects]);;
 
   // Create new project
   const handleCreateProject = async (e) => {
@@ -202,9 +177,63 @@ const Dashboard = () => {
     }
   };
 
+  // Open project
+const handleOpenProject = (project) => {
+  navigate(`/project/${project._id}`);
+};
+
+// Toggle project star
+const handleToggleStar = async (projectId) => {
+  try {
+    const response = await toggleStar(projectId);
+
+    if (!response?.success) {
+      throw new Error(
+        response?.message || "Failed to update star."
+      );
+    }
+
+    dispatch(updateProject(response.project));
+
+  } catch (error) {
+    console.error("Toggle Star Error:", error);
+
+    setProjectError(
+      error.message || "Unable to update project."
+    );
+  }
+};
+
+// Delete project
+const handleDeleteProject = async (projectId) => {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this project?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const response = await deleteProject(projectId);
+
+    if (!response?.success) {
+      throw new Error(response?.message || "Failed to delete project.");
+    }
+
+    dispatch(removeProject(projectId));
+  } catch (error) {
+    console.error("Delete Project Error:", error);
+    setProjectError(error.message || "Unable to delete project.");
+  }
+};
   // Select correct project collection
-  const displayedProjects =
-    activeSession === "starred" ? starredProjects : projects;
+const starredProjects = projects.filter(
+  (project) => project.starred === true
+);
+
+const displayedProjects =
+  activeSession === "starred"
+    ? starredProjects
+    : projects;
 
   // User information
   const userName =
@@ -510,11 +539,7 @@ const Dashboard = () => {
                   </p>
 
                   <button
-                    onClick={
-                      activeSession === "starred"
-                        ? fetchStarredProjects
-                        : fetchAllProjects
-                    }
+                    onClick={fetchAllProjects}
                     className="mt-4 text-sm font-semibold text-[#789E43] underline"
                   >
                     Try again
@@ -550,15 +575,18 @@ const Dashboard = () => {
                   )}
                 </div>
               ) : (
-                // Project Cards
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
-                  {displayedProjects.map((project) => (
-                    <ProjectCard
-                      key={project._id}
-                      project={project}
-                    />
-                  ))}
-                </div>
+                /* Project Cards */
+<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+  {displayedProjects.map((project) => (
+    <ProjectCard
+      key={project._id}
+      project={project}
+      onOpen={handleOpenProject}
+      onToggleStar={handleToggleStar}
+      onDelete={handleDeleteProject}
+    />
+  ))}
+</div>
               )}
             </section>
           </div>
