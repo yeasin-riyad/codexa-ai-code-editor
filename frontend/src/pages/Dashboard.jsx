@@ -206,23 +206,19 @@ const handleToggleStar = async (projectId) => {
 
 // Delete project
 const handleDeleteProject = async (projectId) => {
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this project?"
-  );
-
-  if (!confirmed) return;
-
   try {
     const response = await deleteProject(projectId);
 
     if (!response?.success) {
-      throw new Error(response?.message || "Failed to delete project.");
+      return false;
     }
 
     dispatch(removeProject(projectId));
+
+    return true;
   } catch (error) {
     console.error("Delete Project Error:", error);
-    setProjectError(error.message || "Unable to delete project.");
+    return false;
   }
 };
   // Select correct project collection
