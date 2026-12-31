@@ -1,66 +1,62 @@
+
 import jwt from "jsonwebtoken";
 import redis from "../../shared/redis/redis.js";
 
 const protect = async (req, res, next) => {
   try {
-    // 1. Get JWT from cookie
     const token = req.cookies?.token;
 
     if (!token) {
       return res.status(401).json({
+        success: false,
         message: "Unauthorized: No token provided",
       });
     }
 
-    // 2. Verify JWT
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET,
-    );
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // 3. Get Redis session ID for this user
     const userId = decoded.userId;
 
     if (!userId) {
       return res.status(401).json({
+        success: false,
         message: "Unauthorized: Invalid user",
       });
     }
 
-    const sessionId = await redis.get(
-      `user-session-${userId}`,
-    );
+    const sessionId = await redis.get(`user-session-${userId}`);
 
     if (!sessionId) {
       return res.status(401).json({
+        success: false,
         message: "Unauthorized: Session expired",
       });
     }
 
-    // 4. Verify that the Redis session still exists
-    const sessionData = await redis.get(
-      `session-${sessionId}`,
-    );
+    const sessionData = await redis.get(`session-${sessionId}`);
 
     if (!sessionData) {
       return res.status(401).json({
+        success: false,
         message: "Unauthorized: Session expired",
       });
     }
 
-    // 5. Attach session user to request
     const session = JSON.parse(sessionData);
 
-    // Ensure the session belongs to the JWT user
     if (String(session.userId) !== String(userId)) {
       return res.status(401).json({
+        success: false,
         message: "Unauthorized: Invalid session",
       });
     }
 
-    req.user = session;
+    // Attach verified MongoDB user ID
+    req.user = {
+      ...session,
+      userId: String(userId),
+    };
 
-    // 6. Continue
     next();
   } catch (error) {
     if (
@@ -68,6 +64,7 @@ const protect = async (req, res, next) => {
       error.name === "JsonWebTokenError"
     ) {
       return res.status(401).json({
+        success: false,
         message:
           error.name === "TokenExpiredError"
             ? "Unauthorized: Token has expired"
@@ -78,6 +75,7 @@ const protect = async (req, res, next) => {
     console.error("Protect error:", error);
 
     return res.status(500).json({
+      success: false,
       message: "Internal server error",
     });
   }
