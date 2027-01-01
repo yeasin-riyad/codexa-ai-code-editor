@@ -103,7 +103,6 @@ export const getProjects = async (req, res) => {
 
 
 
-
 export const getProjectById = async (req, res) => {
   try {
     const userId = req.headers["x-user-id"];
@@ -315,6 +314,45 @@ export const deleteProject = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to delete project.",
+    });
+  }
+};
+
+
+export const verifyProject = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const userId = req.headers["x-user-id"];
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized user.",
+      });
+    }
+
+    const project = await Project.findOne({
+      _id: projectId,
+      owner: userId,
+    }).select("_id");
+
+    if (!project) {
+      return res.status(404).json({
+        success: true,
+        owned: false,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      owned: true,
+    });
+  } catch (error) {
+    console.error("Verify Project Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error.",
     });
   }
 };
