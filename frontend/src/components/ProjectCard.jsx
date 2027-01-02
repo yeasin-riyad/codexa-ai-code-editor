@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import toast from "react-hot-toast";
@@ -57,7 +56,8 @@ const ProjectCard = ({
     });
   };
 
-  const handleOpen = () => {
+  const handleOpen = (e) => {
+    e?.stopPropagation();
     setShowMenu(false);
     onOpen?.(project);
   };
@@ -77,7 +77,6 @@ const ProjectCard = ({
     try {
       setDeleting(true);
 
-      // Parent handler should return true on success.
       const result = await onDelete?.(_id);
 
       if (result === false || result == null) {
@@ -87,9 +86,7 @@ const ProjectCard = ({
       setShowDeleteModal(false);
       toast.success("Project deleted successfully!");
     } catch (error) {
-      toast.error(
-        error?.message || "Failed to delete project."
-      );
+      toast.error(error?.message || "Failed to delete project.");
     } finally {
       setDeleting(false);
     }
@@ -106,19 +103,17 @@ const ProjectCard = ({
         onClick={handleOpen}
         className="group relative flex h-full min-h-[210px] cursor-pointer flex-col overflow-visible rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-colors hover:border-orange-400 hover:shadow-lg dark:border-white/10 dark:bg-[#151515] dark:hover:border-orange-500/50 dark:hover:bg-[#191919]"
       >
-        {/* Top section */}
+        {/* Top Section */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/10 text-orange-500 transition-transform duration-300 group-hover:scale-110">
             <FiCode size={22} />
           </div>
 
           <div className="flex items-center gap-1">
-            {/* Star button */}
             <button
               type="button"
               onClick={handleStar}
               title={starred ? "Remove from starred" : "Add to starred"}
-              aria-label={starred ? "Unstar project" : "Star project"}
               className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all hover:bg-gray-100 dark:hover:bg-white/10 ${
                 starred
                   ? "text-amber-500"
@@ -131,7 +126,7 @@ const ProjectCard = ({
               />
             </button>
 
-            {/* More options */}
+            {/* More Options */}
             <div className="relative">
               <button
                 type="button"
@@ -139,7 +134,6 @@ const ProjectCard = ({
                   e.stopPropagation();
                   setShowMenu((prev) => !prev);
                 }}
-                aria-label="Project options"
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 <FiMoreVertical size={18} />
@@ -178,7 +172,7 @@ const ProjectCard = ({
           </div>
         </div>
 
-        {/* Project information */}
+        {/* Project Information */}
         <div className="mt-5 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="truncate text-base font-semibold text-gray-900 transition-colors group-hover:text-orange-500 dark:text-white">
@@ -197,7 +191,7 @@ const ProjectCard = ({
           </p>
         </div>
 
-        {/* Bottom section */}
+        {/* Bottom Section */}
         <div className="mt-5 flex items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-white/[0.07]">
           <div className="flex min-w-0 items-center gap-2 text-xs text-gray-400">
             <FiClock size={14} className="shrink-0" />
@@ -231,7 +225,6 @@ const ProjectCard = ({
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#181818]"
             >
-              {/* Modal Header */}
               <div className="flex items-start justify-between">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-red-500">
                   <FiAlertTriangle size={24} />
@@ -247,7 +240,6 @@ const ProjectCard = ({
                 </button>
               </div>
 
-              {/* Modal Content */}
               <div className="mt-5">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                   Delete Project?
@@ -262,7 +254,6 @@ const ProjectCard = ({
                 </p>
               </div>
 
-              {/* Modal Actions */}
               <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <button
                   type="button"
