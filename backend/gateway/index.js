@@ -24,7 +24,7 @@ app.use(cookieParser());
 
 app.use("/api/auth",proxy(process.env.AUTH_SERVICE));
 app.use("/api/projects",protect,proxyWithHeader(process.env.PROJECT_SERVICE));
-app.use("/api/file",protect,proxyWithHeader(process.env.FILE_SERVICE));
+app.use("/api/files",protect,proxyWithHeader(process.env.FILE_SERVICE));
 app.use("/api/me",protect,getCurrentUser);
 
 

@@ -356,3 +356,33 @@ export const verifyProject = async (req, res) => {
     });
   }
 };
+
+
+export const verifyProjectOwnership = async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const userId = req.headers["x-user-id"];
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "User ID missing",
+      });
+    }
+
+    const project = await Project.findOne({
+      _id: projectId,
+      owner: userId,
+    });
+
+    return res.status(200).json({
+      success: true,
+      owned: !!project,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
